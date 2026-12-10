@@ -159,6 +159,15 @@ _FILL_ALL_FIELDS = """Fill every field in the schema. If a field does not apply,
 write "N/A — <one-line reason>" rather than omitting the field or leaving it blank."""
 
 
+def _step_line(step, text):
+    """`**Step N:** text`, but a text that starts with a code fence goes on its own line, or the fence lands
+    mid-line and the rest of the page renders as code (found 2026-10-02 by Fieldkit's docs check; ported from the
+    retired DualTrackAgent copy 2026-12-10)."""
+    text = text or ""
+    sep = "\n\n" if text.lstrip().startswith("```") else " "
+    return f"**Step {step}:**{sep}{text}"
+
+
 def _arr(item_props: dict, required: list = None) -> dict:
     """An array-of-objects schema whose ITEMS are constrained, not just typed."""
     return {"type": "array",
@@ -1459,7 +1468,7 @@ def render_code_dev(d: dict, filename: str) -> str:
                     L.append(f"- {p}")
                 L.append("")
             for s in t.get("steps", []):
-                L.append(f"**Step {s.get('step','')}:** {s.get('action','')}")
+                L.append(_step_line(s.get('step',''), s.get('action','')))
                 if s.get("expected_result"):
                     L.append(f"  - Expected: {s['expected_result']}")
             if t.get("post_conditions"):
@@ -1516,7 +1525,7 @@ def render_code_layman(d: dict, filename: str) -> str:
         if vtask.get("context"):
             L.append(vtask["context"] + "\n")
         for s in vsteps:
-            L.append(f"**Step {s.get('step','')}:** {s.get('action','')}")
+            L.append(_step_line(s.get('step',''), s.get('action','')))
             if s.get("what_to_look_for"):
                 L.append(f"  - Look for: {s['what_to_look_for']}")
         L.append("")
@@ -1583,7 +1592,7 @@ def render_code_layman(d: dict, filename: str) -> str:
                 L.append(f"- {p}")
             L.append("")
         for s in utask["steps"]:
-            L.append(f"**Step {s.get('step','')}:** {s.get('action','')}")
+            L.append(_step_line(s.get('step',''), s.get('action','')))
             if s.get("expected_result"):
                 L.append(f"  - You should see: {s['expected_result']}")
         L.append("")
@@ -1759,7 +1768,7 @@ def render_release_layman(d: dict, meta: dict = None) -> str:
                 L.append(f"- {p}")
             L.append("")
         for s in install["steps"]:
-            L.append(f"**Step {s.get('step','')}:** {s.get('instructions','')}")
+            L.append(_step_line(s.get('step',''), s.get('instructions','')))
             if s.get("command"):
                 L.append(f"```\n{s['command']}\n```")
             if s.get("success_looks_like"):
