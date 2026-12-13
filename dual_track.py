@@ -3296,6 +3296,13 @@ def run_cleanup(args):
 # ══════════════════════════════════════════════════════════════════════
 
 def main():
+    # On Windows a pipe or a file gets the ANSI code page (cp1252), which cannot encode the check marks the quality
+    # report prints: 2026-12-13, `release render` crashed with UnicodeEncodeError after both tracks passed.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(
         description=(
             "Dual-track documentation generator (IBM/DITA edition). "
